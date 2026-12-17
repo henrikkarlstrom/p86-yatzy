@@ -1,0 +1,43 @@
+# Compiles the engine to WebAssembly and publishes web/ on GitHub Pages.
+# Runs on every push to main, or by hand (Actions tab -> "Build and publish" -> Run workflow).
+# One-time setup: Settings -> Pages -> Source: "GitHub Actions".
+name: Build and publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.74
+      - name: Compile the engine to WebAssembly
+        run: |
+          em++ -O3 -std=c++17 -fexceptions cpp/p86web.cpp -o web/engine.js \
+            -sMODULARIZE=1 -sEXPORT_NAME=createP86 -sENVIRONMENT=worker \
+            -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=4GB -sSTACK_SIZE=5MB -sFORCE_FILESYSTEM=1 \
+            -sEXPORTED_FUNCTIONS=_p86_call,_p86_free,_malloc,_free \
+            -sEXPORTED_RUNTIME_METHODS=FS,UTF8ToString,stringToUTF8,lengthBytesUTF8,setValue
+          ls -l web/engine.js web/engine.wasm
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

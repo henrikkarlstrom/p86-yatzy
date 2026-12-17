@@ -1,0 +1,36 @@
+{
+ "model": "model_b75m75.bin",
+ "trust": 0.55,
+ "spread": true,
+ "default_games": 1000,
+ "max_games": 2000,
+ "default_matches": 500,
+ "max_matches": 2000,
+ "max_workers": 4,
+ "reports": [
+  "guide"
+ ],
+ "scorings": [
+  {
+   "id": "b75m75",
+   "label": "Eksisterende regler: bonus og yatzy 75 poeng",
+   "bonus": 75,
+   "maxi": 75,
+   "bytes": 44048503
+  },
+  {
+   "id": "b100m100",
+   "label": "Opprinnelige regler: bonus og yatzy 100 poeng",
+   "bonus": 100,
+   "maxi": 100,
+   "bytes": 46249518
+  },
+  {
+   "id": "trained",
+   "label": "Maxiyatzy-regler: bonus 75 poeng, yatzy 100 poeng",
+   "bonus": 75,
+   "maxi": 100,
+   "bytes": 43916463
+  }
+ ]
+}
